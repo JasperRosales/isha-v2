@@ -189,7 +189,7 @@ State is persisted as JSON under the app's private files directory. There is no 
 - On-device models are much weaker than Gemini and have no tools. The APK ships arm64-v8a and x86_64 native libraries only.
 - Free-tier Gemini quotas apply. A 429 is surfaced in the chat; wait for the quota window to reset.
 - Model names and tool availability change. Update the model in Settings if your key does not have access to the default.
-- This is a personal project, not a hardened multi-user product. Keep the repository private and do not commit keys.
+- This is a personal project, not a hardened multi-user product. The repository is public, so never commit keys.
 
 ## Troubleshooting
 
@@ -206,4 +206,8 @@ State is persisted as JSON under the app's private files directory. There is no 
 
 ## Repository
 
-Private: `github.com/JasperRosales/isha-v2`. No secrets, `local.properties`, keystores, or build outputs are tracked.
+Public: `github.com/JasperRosales/isha-v2`. No secrets, `local.properties`, keystores, or build outputs are tracked.
+
+## License
+
+[MIT](LICENSE) © 2026 Jasper Rosales
