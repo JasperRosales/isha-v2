@@ -611,6 +611,26 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(Modifier.weight(1f)) {
+                            Text("Bank emails", color = IshaInk, style = MaterialTheme.typography.labelLarge)
+                            Text(
+                                text = "Reads MariBank alerts into Budget: balances and payments",
+                                color = IshaMuted,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                        Switch(
+                            checked = settings.bankMailEnabled,
+                            onCheckedChange = vm::setBankMail,
+                            enabled = settings.hasComposioKey
+                        )
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f)) {
                             Text("Google Classroom", color = IshaInk, style = MaterialTheme.typography.labelLarge)
                             Text(
                                 text = "Pushes new announcements every 30 minutes",

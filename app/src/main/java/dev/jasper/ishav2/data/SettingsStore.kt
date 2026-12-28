@@ -50,6 +50,8 @@ data class AppSettings(
     val onboarded: Boolean = false,
     val darkTheme: Boolean = true,
     val gmailPollingEnabled: Boolean = false,
+    /** Read bank emails into account balances and the budget. */
+    val bankMailEnabled: Boolean = true,
     val gmailLastCheckedAt: Long = 0L,
     val gmailLastMessageId: String? = null,
     val classroomPollingEnabled: Boolean = false,
@@ -261,6 +263,11 @@ class SettingsStore(context: Context) {
         _settings.value = current.copy(gmailPollingEnabled = enabled)
     }
 
+    fun setBankMail(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_BANK_MAIL, enabled).apply()
+        _settings.value = current.copy(bankMailEnabled = enabled)
+    }
+
     fun setGmailLastChecked(at: Long, messageId: String?) {
         prefs.edit()
             .putLong(KEY_GMAIL_LAST_AT, at)
@@ -370,6 +377,7 @@ class SettingsStore(context: Context) {
             onboarded = prefs.getBoolean(KEY_ONBOARDED, false),
             darkTheme = prefs.getBoolean(KEY_DARK_THEME, true),
             gmailPollingEnabled = prefs.getBoolean(KEY_GMAIL_POLL, false),
+            bankMailEnabled = prefs.getBoolean(KEY_BANK_MAIL, true),
             gmailLastCheckedAt = prefs.getLong(KEY_GMAIL_LAST_AT, 0L),
             gmailLastMessageId = prefs.getString(KEY_GMAIL_LAST_ID, null),
             classroomPollingEnabled = prefs.getBoolean(KEY_CLASS_POLL, false),
@@ -431,6 +439,7 @@ class SettingsStore(context: Context) {
         const val KEY_BRIEFING = "briefing_enabled"
         const val KEY_BRIEFING_HOUR = "briefing_hour"
         const val KEY_BRIEFING_MINUTE = "briefing_minute"
+        const val KEY_BANK_MAIL = "bank_mail"
         const val KEY_HIDE_TX = "budget_hide_transactions"
         const val KEY_VOICE_READ = "voice_read_replies"
         const val KEY_VOICE_HANDS_FREE = "voice_hands_free"

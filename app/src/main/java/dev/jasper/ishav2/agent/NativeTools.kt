@@ -181,7 +181,7 @@ class NativeTools(
         ),
         RemoteTool(
             name = "budget_summary",
-            description = "Get the user's budget for a month: total spent, income, monthly budget and per-category spending vs limits.",
+            description = "Get the user's budget for a month: total spent, income, monthly budget and per-category spending vs limits, plus estimated bank account balances.",
             inputSchema = objectSchema(
                 properties = buildJsonObject {
                     put("month", stringProperty("Optional YYYY-MM. Defaults to the current month."))
@@ -444,6 +444,15 @@ class NativeTools(
             put("all_time_income", formatMoney(c, all.income))
             put("all_time_spent", formatMoney(c, all.expense))
             put("all_time_balance", formatMoney(c, all.balance))
+            val accounts = budget.accounts().accounts
+            if (accounts.isNotEmpty()) put("bank_accounts", buildJsonArray {
+                accounts.forEach { item ->
+                    add(buildJsonObject {
+                        put("account", "${item.account.bank} ${item.account.last4}")
+                        put("estimated_balance", item.balance?.let { formatMoney(c, it) } ?: "starting balance not set")
+                    })
+                }
+            })
         }.toString()
     }
 

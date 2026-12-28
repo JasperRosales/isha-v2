@@ -11,7 +11,8 @@ import dev.jasper.ishav2.util.Notifier
 
 /**
  * Every 30 minutes (Settings → Gmail new mail / Google Classroom): pushes new
- * unread mail and new Classroom announcements. Uses the same Composio calls as
+ * unread mail and new Classroom announcements, and reads bank emails into the
+ * Budget screen. Uses the same Composio calls as
  * the Due screen and mail digest, so it works with either key type.
  */
 class MailClassroomWorker(
@@ -25,6 +26,7 @@ class MailClassroomWorker(
         if (!current.hasComposioKey) return Result.success()
         if (current.gmailPollingEnabled) runCatching { checkGmail(container) }
         if (current.classroomPollingEnabled) runCatching { checkClassroom(container) }
+        container.sync.syncBankMail()
         return Result.success()
     }
 

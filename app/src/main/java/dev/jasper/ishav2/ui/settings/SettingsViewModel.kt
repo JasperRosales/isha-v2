@@ -190,6 +190,8 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         container.settings.setDarkTheme(enabled)
     }
 
+    fun setBankMail(enabled: Boolean) = container.settings.setBankMail(enabled)
+
     fun setGmailPolling(enabled: Boolean) {
         container.settings.setGmailPolling(enabled)
         if (enabled) {

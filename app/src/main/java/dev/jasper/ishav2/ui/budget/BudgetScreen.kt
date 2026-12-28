@@ -103,6 +103,8 @@ fun BudgetScreen(vm: BudgetViewModel, onBack: () -> Unit) {
     val data by vm.data.collectAsStateWithLifecycle()
     val month by vm.month.collectAsStateWithLifecycle()
     val allTime by vm.allTime.collectAsStateWithLifecycle()
+    val accounts by vm.accounts.collectAsStateWithLifecycle()
+    val syncingBank by vm.syncingBank.collectAsStateWithLifecycle()
     val hideTransactions by vm.hideTransactions.collectAsStateWithLifecycle()
     val currency = data.currency
     val snackbar = remember { SnackbarHostState() }
@@ -110,6 +112,7 @@ fun BudgetScreen(vm: BudgetViewModel, onBack: () -> Unit) {
     var adding by remember { mutableStateOf(false) }
     var editingBudget by remember { mutableStateOf<String?>(null) }
     var deleting by remember { mutableStateOf<Transaction?>(null) }
+    var editingAccount by remember { mutableStateOf<AccountEdit?>(null) }
     var pickingCurrency by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -177,6 +180,16 @@ fun BudgetScreen(vm: BudgetViewModel, onBack: () -> Unit) {
             contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            item {
+                AccountsCard(
+                    view = accounts,
+                    currency = currency,
+                    syncedAt = data.bankSyncedAt,
+                    syncing = syncingBank,
+                    onSync = vm::syncBank,
+                    onEdit = { editingAccount = it }
+                )
+            }
             item { AllTimeCard(allTime, currency) }
             item {
                 MonthSwitcher(
@@ -301,6 +314,21 @@ fun BudgetScreen(vm: BudgetViewModel, onBack: () -> Unit) {
             onSave = { type, amount, category, note, daysAgo ->
                 vm.add(type, amount, category, note, daysAgo)
                 adding = false
+            }
+        )
+    }
+    editingAccount?.let { edit ->
+        AccountDialog(
+            edit = edit,
+            currency = currency,
+            onDismiss = { editingAccount = null },
+            onSave = { bank, last4, amount ->
+                vm.setAccountBalance(bank, last4, amount)
+                editingAccount = null
+            },
+            onHide = { account ->
+                vm.hideAccount(account)
+                editingAccount = null
             }
         )
     }
@@ -788,7 +816,7 @@ private fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun Field(
+internal fun Field(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String,

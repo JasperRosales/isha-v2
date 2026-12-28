@@ -11,6 +11,7 @@ import dev.jasper.ishav2.data.ConversationStore
 import dev.jasper.ishav2.data.BudgetStore
 import dev.jasper.ishav2.data.DeadlineStore
 import dev.jasper.ishav2.data.MailDigestStore
+import dev.jasper.ishav2.net.BankMailSync
 import dev.jasper.ishav2.net.ClassroomSync
 import dev.jasper.ishav2.net.GoogleTasksSync
 import dev.jasper.ishav2.net.ComposioCalls
@@ -95,8 +96,13 @@ class AppContainer(context: Context) {
     val gmail = GmailSync(composioCalls)
     val googleTasks = GoogleTasksSync(composioCalls)
 
+    private val bankMail = BankMailSync(composioCalls)
+
     /** Classroom deadlines + Gmail digest, saved on the phone for offline use. */
-    val sync = SyncCenter(settings, network, deadlines, mailDigest, classroom, gmail, googleTasks) { chat }
+    val sync = SyncCenter(
+        settings, network, deadlines, mailDigest, classroom, gmail, googleTasks,
+        bankMail, budget, budgetAssistant
+    ) { chat }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 

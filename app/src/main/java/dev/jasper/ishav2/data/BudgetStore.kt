@@ -28,7 +28,11 @@ data class Transaction(
     val amount: Double,
     val category: String,
     val note: String = "",
-    val at: Long = System.currentTimeMillis()
+    val at: Long = System.currentTimeMillis(),
+    /** The bank movement this expense came from or was matched to, if any. */
+    val mailKey: String? = null,
+    /** A bank email and an entry by hand were joined into this one. */
+    val confirmed: Boolean = false
 ) {
     val date: LocalDate get() = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).toLocalDate()
 }
@@ -38,7 +42,12 @@ data class BudgetData(
     val currency: String = "₱",
     val transactions: List<Transaction> = emptyList(),
     /** Monthly limit per expense category; [BudgetCategories.TOTAL] is the overall limit. */
-    val budgets: Map<String, Double> = emptyMap()
+    val budgets: Map<String, Double> = emptyMap(),
+    val accounts: List<BankAccount> = emptyList(),
+    /** Everything read from bank emails. Never pruned: it is what stops duplicates. */
+    val movements: List<BankMovement> = emptyList(),
+    val unreadBankMail: List<UnreadBankMail> = emptyList(),
+    val bankSyncedAt: Long = 0
 )
 
 data class CategorySpend(val category: String, val spent: Double, val limit: Double?) {
@@ -158,9 +167,50 @@ class BudgetStore(private val file: File) {
     /** Adds a transaction and returns any budget thresholds it just crossed. */
     suspend fun add(transaction: Transaction): List<BudgetAlert> {
         val before = _data.value
-        val after = update { it.copy(transactions = it.transactions + transaction) }
+        val after = update { BankLedger.addManual(it, transaction) }
         return if (transaction.type == TxType.EXPENSE) crossedThresholds(before, after, transaction) else emptyList()
     }
+
+    /** Saves what bank emails reported, once each, and returns any budget thresholds crossed this month. */
+    suspend fun applyBankMail(
+        movements: List<BankMovement>,
+        unread: List<UnreadBankMail>,
+        readIds: Set<String> = emptySet()
+    ): List<BudgetAlert> {
+        var before = BudgetData()
+        var added = emptyList<Transaction>()
+        update { data ->
+            before = data
+            BankLedger.merge(data, movements, unread, readIds).also { added = it.second }.first
+        }
+        val alerts = mutableListOf<BudgetAlert>()
+        for (tx in added) {
+            val after = before.copy(transactions = before.transactions + tx)
+            if (YearMonth.from(tx.date) == YearMonth.now()) alerts += crossedThresholds(before, after, tx)
+            before = after
+        }
+        return alerts.asReversed().distinctBy { it.category }
+    }
+
+    /** Sets what [bank] says the account holds right now; later emails add to or subtract from it. */
+    suspend fun setAccountBalance(bank: String, last4: String, amount: Double) {
+        val account = BankAccount(bank.trim(), last4, centavos(amount), System.currentTimeMillis())
+        update { data ->
+            val existing = data.accounts.firstOrNull { it.id == account.id }
+            val next = existing?.copy(balance = account.balance, balanceAt = account.balanceAt, hidden = false) ?: account
+            data.copy(accounts = data.accounts.filterNot { it.id == account.id } + next)
+        }
+    }
+
+    /** Removes an account, or marks a suggested one as not the user's. */
+    suspend fun hideAccount(bank: String, last4: String) {
+        update { data ->
+            val key = accountKey(bank, last4)
+            data.copy(accounts = data.accounts.filterNot { it.id == key } + BankAccount(bank, last4, hidden = true))
+        }
+    }
+
+    fun accounts(): AccountsView = BankLedger.view(_data.value)
 
     suspend fun delete(id: String): Transaction? {
         val found = _data.value.transactions.firstOrNull { it.id == id } ?: return null

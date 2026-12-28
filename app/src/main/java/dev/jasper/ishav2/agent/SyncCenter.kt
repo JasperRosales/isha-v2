@@ -1,11 +1,13 @@
 package dev.jasper.ishav2.agent
 
+import dev.jasper.ishav2.data.BudgetStore
 import dev.jasper.ishav2.data.DeadlineStore
 import dev.jasper.ishav2.data.MailDigestStore
 import dev.jasper.ishav2.data.MessageStatus
 import dev.jasper.ishav2.data.Role
 import dev.jasper.ishav2.data.SettingsStore
 import dev.jasper.ishav2.data.plainText
+import dev.jasper.ishav2.net.BankMailSync
 import dev.jasper.ishav2.net.ClassroomSync
 import dev.jasper.ishav2.net.GmailSync
 import dev.jasper.ishav2.net.GoogleTasksSync
@@ -30,17 +32,24 @@ class SyncCenter(
     private val classroom: ClassroomSync,
     private val gmail: GmailSync,
     private val tasks: GoogleTasksSync,
+    private val bankMail: BankMailSync,
+    private val budget: BudgetStore,
+    private val budgetAssistant: BudgetAssistant,
     private val chat: () -> ChatSession
 ) {
     private val deadlineLock = Mutex()
     private val tasksLock = Mutex()
     private val mailLock = Mutex()
+    private val bankLock = Mutex()
 
     private val _syncingDeadlines = MutableStateFlow(false)
     val syncingDeadlines: StateFlow<Boolean> = _syncingDeadlines.asStateFlow()
 
     private val _syncingMail = MutableStateFlow(false)
     val syncingMail: StateFlow<Boolean> = _syncingMail.asStateFlow()
+
+    private val _syncingBank = MutableStateFlow(false)
+    val syncingBank: StateFlow<Boolean> = _syncingBank.asStateFlow()
 
     /** Classroom, then Google Tasks. @return null on success, or a short reason it didn't sync. */
     suspend fun syncDeadlines(): String? {
@@ -123,6 +132,24 @@ class SyncCenter(
             message
         } finally {
             _syncingMail.value = false
+        }
+    }
+
+    /** Reads new bank emails into account balances and the budget. @return null on success, or why not. */
+    suspend fun syncBankMail(): String? = bankLock.withLock {
+        if (!settings.current.bankMailEnabled) return null
+        precheck()?.let { return it }
+        _syncingBank.value = true
+        try {
+            val result = bankMail.fetch(known = budget.data.value.unreadBankMail.map { it.id }.toSet())
+            budgetAssistant.postAlerts(budget.applyBankMail(result.movements, result.unread, result.readIds))
+            null
+        } catch (cancel: CancellationException) {
+            throw cancel
+        } catch (error: Exception) {
+            friendly(error, "Gmail")
+        } finally {
+            _syncingBank.value = false
         }
     }
 

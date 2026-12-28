@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import dev.jasper.ishav2.agent.AppContainer
+import dev.jasper.ishav2.data.BankAccount
+import dev.jasper.ishav2.data.BankLedger
 import dev.jasper.ishav2.data.BudgetStore
 import dev.jasper.ishav2.data.Transaction
 import dev.jasper.ishav2.data.TxType
@@ -45,8 +47,39 @@ class BudgetViewModel(private val container: AppContainer) : ViewModel() {
     val allTime = store.data.map { BudgetStore.allTimeOf(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), store.allTime())
 
+    /** Bank accounts with balances worked out from bank emails. */
+    val accounts = store.data.map { BankLedger.view(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), store.accounts())
+
+    val syncingBank = container.sync.syncingBank
+
     private val _events = MutableSharedFlow<String>(extraBufferCapacity = 8)
     val events = _events.asSharedFlow()
+
+    init {
+        // Catch up quietly on opening; the refresh button reports problems.
+        if (container.settings.current.hasComposioKey) viewModelScope.launch { container.sync.syncBankMail() }
+    }
+
+    fun syncBank() {
+        viewModelScope.launch {
+            _events.emit(
+                if (!container.settings.current.bankMailEnabled) "Bank emails are off. Turn them on in Settings."
+                else container.sync.syncBankMail() ?: "Bank emails checked."
+            )
+        }
+    }
+
+    fun setAccountBalance(bank: String, last4: String, amount: Double) {
+        viewModelScope.launch {
+            store.setAccountBalance(bank, last4, amount)
+            _events.emit("${bank.trim()} balance set to ${formatMoney(store.currency, amount)}")
+        }
+    }
+
+    fun hideAccount(account: BankAccount) {
+        viewModelScope.launch { store.hideAccount(account.bank, account.last4) }
+    }
 
     fun previousMonth() {
         _month.value = _month.value.minusMonths(1)

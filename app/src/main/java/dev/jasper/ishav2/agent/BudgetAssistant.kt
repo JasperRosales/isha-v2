@@ -296,7 +296,8 @@ class BudgetAssistant(
      */
     fun snapshotForPrompt(): String? {
         val data = store.data.value
-        if (data.transactions.isEmpty() && data.budgets.isEmpty()) return null
+        val accounts = store.accounts().accounts.filter { it.balance != null }
+        if (data.transactions.isEmpty() && data.budgets.isEmpty() && accounts.isEmpty()) return null
         val s = store.summary()
         val all = store.allTime()
         val c = store.currency
@@ -317,6 +318,10 @@ class BudgetAssistant(
             }
             append("- All time: ${formatMoney(c, all.income)} income, ${formatMoney(c, all.expense)} spent, ")
             append("${signed(all.balance)} on hand")
+            if (accounts.isNotEmpty()) {
+                append("\n- Bank accounts (estimated): ")
+                append(accounts.joinToString("; ") { "${it.account.bank} ${it.account.last4} ${signed(it.balance ?: 0.0)}" })
+            }
         }
     }
 

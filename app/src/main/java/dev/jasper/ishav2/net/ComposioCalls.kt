@@ -110,6 +110,17 @@ object ComposioJson {
         }
     }
 
+    /** Depth-first search for the first non-blank text stored under any of [keys]. */
+    fun findText(element: JsonElement, keys: Set<String>, depth: Int = 0): String? {
+        if (depth > 8) return null
+        return when (val node = unwrap(element)) {
+            is JsonObject -> keys.firstNotNullOfOrNull { text(node[it]) }
+                ?: node.values.firstNotNullOfOrNull { findText(it, keys, depth + 1) }
+            is JsonArray -> node.firstNotNullOfOrNull { findText(it, keys, depth + 1) }
+            else -> null
+        }
+    }
+
     fun text(element: JsonElement?): String? = when (element) {
         null, JsonNull -> null
         is JsonPrimitive -> element.contentOrNull?.takeIf { it.isNotBlank() }
