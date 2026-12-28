@@ -26,7 +26,6 @@ import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
 import dev.jasper.ishav2.agent.Brain
@@ -566,9 +565,8 @@ private fun EmptyChat(
 private fun JumpToLatest(streaming: Boolean, onClick: () -> Unit) {
     Row(
         Modifier
-            .shadow(8.dp, CircleShape)
             .clip(CircleShape)
-            .background(IshaSurfaceHi)
+            .background(IshaCreamDeep)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -591,9 +589,9 @@ private fun JumpToLatest(streaming: Boolean, onClick: () -> Unit) {
 private fun greeting(): String {
     val hour = java.time.LocalTime.now().hour
     return when (hour) {
-        in 5..11 -> "Good morning ☀️"
+        in 5..11 -> "Good morning"
         in 12..17 -> "Good afternoon"
-        in 18..22 -> "Good evening 🌙"
+        in 18..22 -> "Good evening"
         else -> "Up late? I'm here"
     }
 }
@@ -604,7 +602,7 @@ private fun SuggestionRow(text: String, icon: ImageVector, onClick: () -> Unit) 
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(IshaSurfaceHi.copy(alpha = 0.72f))
+            .background(IshaSurfaceHi)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically

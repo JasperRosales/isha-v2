@@ -30,10 +30,10 @@ import dev.jasper.ishav2.data.formatMoney
 import dev.jasper.ishav2.ui.components.NeuSurface
 import dev.jasper.ishav2.ui.components.SyncButton
 import dev.jasper.ishav2.ui.theme.IshaAccent
-import dev.jasper.ishav2.ui.theme.IshaCream
 import dev.jasper.ishav2.ui.theme.IshaDanger
 import dev.jasper.ishav2.ui.theme.IshaInk
 import dev.jasper.ishav2.ui.theme.IshaMuted
+import dev.jasper.ishav2.ui.theme.IshaSurfaceHi
 import dev.jasper.ishav2.util.relativeTime
 
 /** What the account dialog is open for: a new account, a suggested one, or one already saved. */
@@ -51,7 +51,7 @@ fun AccountsCard(
 ) {
     NeuSurface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(16.dp),
         contentPadding = PaddingValues(vertical = 12.dp)
     ) {
         Column {
@@ -134,7 +134,7 @@ fun AccountDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = IshaCream,
+        containerColor = IshaSurfaceHi,
         title = { Text(account?.let { "${it.bank} ···· ${it.last4}" } ?: "Add account", color = IshaInk) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

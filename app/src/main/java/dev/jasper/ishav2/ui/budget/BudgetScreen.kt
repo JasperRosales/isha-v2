@@ -85,6 +85,7 @@ import dev.jasper.ishav2.ui.theme.IshaCreamDeep
 import dev.jasper.ishav2.ui.theme.IshaDanger
 import dev.jasper.ishav2.ui.theme.IshaInk
 import dev.jasper.ishav2.ui.theme.IshaMuted
+import dev.jasper.ishav2.ui.theme.IshaSurfaceHi
 import dev.jasper.ishav2.ui.theme.IshaOnAccent
 import dev.jasper.ishav2.ui.theme.IshaWarn
 import java.time.LocalDate
@@ -223,7 +224,7 @@ fun BudgetScreen(vm: BudgetViewModel, onBack: () -> Unit) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .animateContentSize(),
-                    shape = RoundedCornerShape(22.dp),
+                    shape = RoundedCornerShape(16.dp),
                     contentPadding = PaddingValues(vertical = 6.dp)
                 ) {
                     Column {
@@ -347,7 +348,7 @@ fun BudgetScreen(vm: BudgetViewModel, onBack: () -> Unit) {
     deleting?.let { tx ->
         AlertDialog(
             onDismissRequest = { deleting = null },
-            containerColor = IshaCream,
+            containerColor = IshaSurfaceHi,
             title = { Text("Delete this entry?", color = IshaInk) },
             text = {
                 Text(
@@ -435,7 +436,7 @@ private fun MonthSwitcher(month: YearMonth, canGoForward: Boolean, onPrevious: (
 private fun AllTimeCard(total: AllTimeSummary, currency: String) {
     NeuSurface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(16.dp),
         contentPadding = PaddingValues(18.dp)
     ) {
         Column {
@@ -473,7 +474,7 @@ private fun AllTimeCard(total: AllTimeSummary, currency: String) {
 private fun HeroCard(summary: MonthSummary, currency: String, onSetBudget: () -> Unit) {
     NeuSurface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(16.dp),
         contentPadding = PaddingValues(18.dp)
     ) {
         Column {
@@ -516,7 +517,7 @@ private fun HeroCard(summary: MonthSummary, currency: String, onSetBudget: () ->
 private fun StatTile(label: String, value: String, modifier: Modifier = Modifier) {
     NeuSurface(
         modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         contentPadding = PaddingValues(horizontal = 15.dp, vertical = 12.dp)
     ) {
         Column {
@@ -685,7 +686,7 @@ private fun AddTransactionDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = IshaCream,
+        containerColor = IshaSurfaceHi,
         title = { Text("New entry", color = IshaInk) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -736,7 +737,7 @@ private fun SetBudgetDialog(
     val title = if (category == BudgetCategories.TOTAL) "Monthly budget" else "$category budget"
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = IshaCream,
+        containerColor = IshaSurfaceHi,
         title = { Text(title, color = IshaInk) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -776,7 +777,7 @@ private fun CurrencyDialog(current: String, onDismiss: () -> Unit, onPick: (Stri
     var custom by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = IshaCream,
+        containerColor = IshaSurfaceHi,
         title = { Text("Currency symbol", color = IshaInk) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

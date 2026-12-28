@@ -24,9 +24,9 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import dev.jasper.ishav2.ui.theme.IshaAccent
-import dev.jasper.ishav2.ui.theme.IshaCream
 import dev.jasper.ishav2.ui.theme.IshaInk
 import dev.jasper.ishav2.ui.theme.IshaMuted
+import dev.jasper.ishav2.ui.theme.IshaSurfaceHi
 
 enum class EmailTone(val label: String, val instruction: String) {
     FORMAL("Formal", "formal and polite (suitable for a professor or an office)"),
@@ -88,7 +88,7 @@ fun EmailFormDialog(onDismiss: () -> Unit, onSubmit: (String) -> Unit) {
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = IshaCream,
+        containerColor = IshaSurfaceHi,
         title = { Text("New email", color = IshaInk) },
         text = {
             Column(

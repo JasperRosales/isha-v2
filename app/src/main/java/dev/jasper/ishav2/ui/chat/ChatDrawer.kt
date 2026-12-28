@@ -107,7 +107,7 @@ fun ChatDrawer(
 
     ModalDrawerSheet(
         modifier = Modifier.width(320.dp),
-        drawerShape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp),
+        drawerShape = RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp),
         drawerContainerColor = IshaCream
     ) {
         LazyColumn(

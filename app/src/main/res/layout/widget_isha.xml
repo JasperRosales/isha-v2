@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- isha home-screen widget. Colours are set in code (widget/IshaWidget.kt) to follow the app theme. -->
+<!-- isha home-screen widget. Same colours as the app theme (ui/theme/Color.kt). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -28,7 +28,7 @@
             android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:text="@string/app_name"
-            android:textColor="#F7EEDD"
+            android:textColor="#EDEDEF"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -56,7 +56,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="5dp"
                 android:text="@string/widget_ask"
-                android:textColor="#F7EEDD"
+                android:textColor="#EDEDEF"
                 android:textSize="13sp" />
         </LinearLayout>
 
@@ -109,8 +109,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/widget_due_next"
-                android:textAllCaps="true"
-                android:textColor="#A9987F"
+                android:textColor="#9C9CA5"
                 android:textSize="11sp" />
 
             <TextView
@@ -121,7 +120,7 @@
                 android:layout_marginTop="2dp"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="#F7EEDD"
+                android:textColor="#EDEDEF"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -132,7 +131,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="#A9987F"
+                android:textColor="#9C9CA5"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -149,8 +148,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/widget_budget"
-                android:textAllCaps="true"
-                android:textColor="#A9987F"
+                android:textColor="#9C9CA5"
                 android:textSize="11sp" />
 
             <TextView
@@ -161,7 +159,7 @@
                 android:layout_marginTop="2dp"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="#F7EEDD"
+                android:textColor="#EDEDEF"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -172,7 +170,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="#A9987F"
+                android:textColor="#9C9CA5"
                 android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>

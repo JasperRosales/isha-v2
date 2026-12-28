@@ -46,7 +46,7 @@ fun ApprovalCard(
     if (request == null) return
     NeuSurface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {

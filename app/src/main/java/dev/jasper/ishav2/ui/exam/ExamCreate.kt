@@ -314,7 +314,7 @@ private fun SourceRow(file: ExamSourceFile, onRemove: () -> Unit) {
 
 @Composable
 private fun Card(title: String, subtitle: String? = null, content: @Composable () -> Unit) {
-    NeuSurface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), contentPadding = PaddingValues(15.dp)) {
+    NeuSurface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), contentPadding = PaddingValues(15.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Column {
                 Text(title, color = IshaInk, style = MaterialTheme.typography.titleMedium)

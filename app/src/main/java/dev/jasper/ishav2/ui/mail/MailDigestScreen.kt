@@ -122,7 +122,7 @@ fun MailDigestScreen(vm: MailDigestViewModel, onBack: () -> Unit) {
                 item(key = "summary") {
                     NeuSurface(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(22.dp),
+                        shape = RoundedCornerShape(16.dp),
                         contentPadding = PaddingValues(16.dp)
                     ) {
                         Column {
@@ -177,7 +177,7 @@ private fun MailRow(mail: MailItem, onOpen: () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(IshaSurfaceHi)
             .clickable { expanded = !expanded }
             .animateContentSize()

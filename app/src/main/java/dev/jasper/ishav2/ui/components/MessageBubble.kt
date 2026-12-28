@@ -47,7 +47,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -63,7 +62,6 @@ import dev.jasper.ishav2.data.Part
 import dev.jasper.ishav2.data.ToolStatus
 import dev.jasper.ishav2.data.plainText
 import dev.jasper.ishav2.ui.theme.IshaAccent
-import dev.jasper.ishav2.ui.theme.IshaAccentDeep
 import dev.jasper.ishav2.ui.theme.IshaCreamDeep
 import dev.jasper.ishav2.ui.theme.IshaDanger
 import dev.jasper.ishav2.ui.theme.IshaInk
@@ -99,13 +97,13 @@ fun UserMessage(message: ChatMessage, modifier: Modifier = Modifier) {
             Box(
                 modifier = Modifier
                     .widthIn(max = 310.dp)
-                    .clip(RoundedCornerShape(22.dp, 22.dp, 6.dp, 22.dp))
-                    .background(Brush.linearGradient(listOf(IshaAccent, IshaAccentDeep)))
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(IshaCreamDeep)
                     .padding(horizontal = 15.dp, vertical = 11.dp)
             ) {
                 Text(
                     text = text,
-                    color = IshaOnAccent,
+                    color = IshaInk,
                     style = MaterialTheme.typography.bodyLarge
                 )
             }
@@ -128,10 +126,8 @@ fun AssistantMessage(
         Spacer(Modifier.width(9.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
             if (text.isNotBlank() || (calls.isEmpty() && message.status != MessageStatus.ERROR)) {
-                NeuSurface(
-                    shape = RoundedCornerShape(6.dp, 22.dp, 22.dp, 22.dp),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp)
-                ) {
+                // Replies are plain text on the page; only the user's messages get a bubble.
+                Box(Modifier.padding(top = 2.dp, end = 6.dp, bottom = 4.dp)) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (text.isNotBlank()) {
                             MarkdownText(text)

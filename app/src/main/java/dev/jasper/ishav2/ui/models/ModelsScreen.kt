@@ -79,6 +79,7 @@ import dev.jasper.ishav2.ui.theme.IshaCreamDeep
 import dev.jasper.ishav2.ui.theme.IshaDanger
 import dev.jasper.ishav2.ui.theme.IshaInk
 import dev.jasper.ishav2.ui.theme.IshaMuted
+import dev.jasper.ishav2.ui.theme.IshaSurfaceHi
 import dev.jasper.ishav2.ui.theme.IshaOnAccent
 import dev.jasper.ishav2.ui.theme.IshaSuccess
 import dev.jasper.ishav2.ui.theme.IshaWarn
@@ -153,7 +154,7 @@ fun ModelsScreen(vm: ModelsViewModel, onBack: () -> Unit) {
             item {
                 NeuSurface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(22.dp),
+                    shape = RoundedCornerShape(16.dp),
                     contentPadding = PaddingValues(12.dp)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -211,7 +212,7 @@ fun ModelsScreen(vm: ModelsViewModel, onBack: () -> Unit) {
             item {
                 NeuSurface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(22.dp),
+                    shape = RoundedCornerShape(16.dp),
                     contentPadding = PaddingValues(15.dp)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -310,7 +311,7 @@ fun ModelsScreen(vm: ModelsViewModel, onBack: () -> Unit) {
         val name = installed.firstOrNull { it.id == id }?.name ?: "this model"
         AlertDialog(
             onDismissRequest = { confirmDelete = null },
-            containerColor = IshaCream,
+            containerColor = IshaSurfaceHi,
             title = { Text("Delete $name?", color = IshaInk) },
             text = { Text("You can download it again later.", color = IshaMuted) },
             confirmButton = {
@@ -368,7 +369,7 @@ private fun CatalogCard(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize(),
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(16.dp),
         contentPadding = PaddingValues(15.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -460,7 +461,7 @@ private fun ImportedCard(
 ) {
     NeuSurface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(16.dp),
         contentPadding = PaddingValues(15.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

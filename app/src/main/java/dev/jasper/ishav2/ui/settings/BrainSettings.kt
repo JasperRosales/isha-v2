@@ -283,7 +283,7 @@ private fun <T> ChipRow(
             val on = selected(item)
             Box(
                 Modifier
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(if (on) IshaAccent else IshaCreamDeep)
                     .clickable { onPick(item) }
                     .padding(horizontal = 11.dp, vertical = 6.dp)

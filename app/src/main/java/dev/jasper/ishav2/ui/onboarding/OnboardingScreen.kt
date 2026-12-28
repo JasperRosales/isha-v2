@@ -147,7 +147,7 @@ fun OnboardingScreen(container: AppContainer, onDone: () -> Unit, onOffline: () 
         Spacer(Modifier.height(6.dp))
         NeuSurface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(22.dp),
+            shape = RoundedCornerShape(16.dp),
             contentPadding = PaddingValues(15.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -193,7 +193,7 @@ fun OnboardingScreen(container: AppContainer, onDone: () -> Unit, onOffline: () 
         Spacer(Modifier.height(6.dp))
         NeuSurface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(22.dp),
+            shape = RoundedCornerShape(16.dp),
             contentPadding = PaddingValues(15.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

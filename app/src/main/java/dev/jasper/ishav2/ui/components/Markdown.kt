@@ -39,9 +39,7 @@ import dev.jasper.ishav2.ui.theme.IshaAccent
 import dev.jasper.ishav2.ui.theme.IshaCodeBg
 import dev.jasper.ishav2.ui.theme.IshaInk
 import dev.jasper.ishav2.ui.theme.IshaMuted
-import dev.jasper.ishav2.ui.theme.IshaPalette
 import dev.jasper.ishav2.ui.theme.IshaStroke
-import dev.jasper.ishav2.ui.theme.LocalIshaPalette
 
 /** A small, dependency-free Markdown renderer for chat replies. */
 @Composable
@@ -153,8 +151,7 @@ private fun InlineText(
     color: Color = IshaInk,
     modifier: Modifier = Modifier
 ) {
-    val palette = LocalIshaPalette.current
-    val annotated = remember(text, color, palette) { inlineMarkdown(text, color, palette) }
+    val annotated = remember(text, color) { inlineMarkdown(text, color) }
     Text(
         text = annotated,
         style = style.copy(color = color),
@@ -162,15 +159,14 @@ private fun InlineText(
     )
 }
 
-private fun inlineMarkdown(text: String, color: Color, palette: IshaPalette): AnnotatedString = buildAnnotatedString {
-    appendInline(this, text, color, palette)
+private fun inlineMarkdown(text: String, color: Color): AnnotatedString = buildAnnotatedString {
+    appendInline(this, text, color)
 }
 
 private fun appendInline(
     builder: AnnotatedString.Builder,
     source: String,
-    color: Color,
-    palette: IshaPalette
+    color: Color
 ) {
     var i = 0
     while (i < source.length) {
@@ -183,7 +179,7 @@ private fun appendInline(
                     i++
                 } else {
                     builder.pushStyle(SpanStyle(fontWeight = FontWeight.Bold, color = color))
-                    appendInline(builder, source.substring(i + 2, end), color, palette)
+                    appendInline(builder, source.substring(i + 2, end), color)
                     builder.pop()
                     i = end + 2
                 }
@@ -197,8 +193,8 @@ private fun appendInline(
                     builder.pushStyle(
                         SpanStyle(
                             fontFamily = FontFamily.Monospace,
-                            background = palette.codeBg,
-                            color = palette.ink,
+                            background = IshaCodeBg,
+                            color = IshaInk,
                             fontSize = 13.sp
                         )
                     )
@@ -219,13 +215,13 @@ private fun appendInline(
                                 url = url,
                                 styles = TextLinkStyles(
                                     style = SpanStyle(
-                                        color = palette.accent,
+                                        color = IshaAccent,
                                         textDecoration = TextDecoration.Underline
                                     )
                                 )
                             )
                         ) {
-                            appendInline(this, label, color, palette)
+                            appendInline(this, label, color)
                         }
                     } else {
                         builder.append(label)
@@ -251,7 +247,7 @@ private fun appendInline(
                         url = url,
                         styles = TextLinkStyles(
                             style = SpanStyle(
-                                color = palette.accent,
+                                color = IshaAccent,
                                 textDecoration = TextDecoration.Underline
                             )
                         )
@@ -274,7 +270,7 @@ private fun appendInline(
                             color = color
                         )
                     )
-                    appendInline(builder, source.substring(i + 1, end), color, palette)
+                    appendInline(builder, source.substring(i + 1, end), color)
                     builder.pop()
                     i = end + 1
                 }

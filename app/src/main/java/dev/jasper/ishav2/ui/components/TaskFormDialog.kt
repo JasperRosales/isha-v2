@@ -34,10 +34,10 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import dev.jasper.ishav2.ui.theme.IshaAccent
-import dev.jasper.ishav2.ui.theme.IshaCream
 import dev.jasper.ishav2.ui.theme.IshaCreamDeep
 import dev.jasper.ishav2.ui.theme.IshaInk
 import dev.jasper.ishav2.ui.theme.IshaMuted
+import dev.jasper.ishav2.ui.theme.IshaSurfaceHi
 import dev.jasper.ishav2.ui.theme.IshaOnAccent
 import java.time.Instant
 import java.time.LocalDate
@@ -94,7 +94,7 @@ fun TaskFormDialog(onDismiss: () -> Unit, onSubmit: (String) -> Unit) {
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = IshaCream,
+        containerColor = IshaSurfaceHi,
         title = { Text("New task", color = IshaInk) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

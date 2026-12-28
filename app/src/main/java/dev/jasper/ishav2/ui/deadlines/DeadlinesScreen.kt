@@ -324,7 +324,7 @@ private fun DeadlineRow(
     Row(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(if (item.isDone) IshaSurfaceHi.copy(alpha = 0.55f) else IshaSurfaceHi)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 11.dp),
@@ -336,12 +336,12 @@ private fun DeadlineRow(
                 .size(26.dp)
                 .clip(CircleShape)
                 .background(if (item.isDone) IshaSuccess else Color.Transparent)
-                .border(2.dp, if (item.isDone) IshaSuccess else accent.copy(alpha = 0.7f), CircleShape)
+                .border(1.5.dp, if (item.isDone) IshaSuccess else accent.copy(alpha = 0.7f), CircleShape)
                 .clickable(enabled = !item.turnedIn, onClick = onToggleDone),
             contentAlignment = Alignment.Center
         ) {
             if (item.isDone) {
-                Icon(Icons.Rounded.Check, contentDescription = "Done", tint = Color.White, modifier = Modifier.size(16.dp))
+                Icon(Icons.Rounded.Check, contentDescription = "Done", tint = IshaCream, modifier = Modifier.size(16.dp))
             }
         }
         Spacer(Modifier.width(11.dp))
@@ -415,7 +415,7 @@ private fun DeadlineDetailDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = IshaCream,
+        containerColor = IshaSurfaceHi,
         title = { Text(item.title, color = IshaInk) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -482,7 +482,7 @@ private fun AddDeadlineDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = IshaCream,
+        containerColor = IshaSurfaceHi,
         title = { Text("New deadline", color = IshaInk) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -544,7 +544,7 @@ private fun AddDeadlineDialog(
         val state = rememberTimePickerState(initialHour = start / 60, initialMinute = start % 60)
         AlertDialog(
             onDismissRequest = { pickingTime = false },
-            containerColor = IshaCream,
+            containerColor = IshaSurfaceHi,
             title = { Text("Due time", color = IshaInk) },
             text = {
                 TimePicker(

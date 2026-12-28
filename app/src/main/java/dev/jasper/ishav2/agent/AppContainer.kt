@@ -139,9 +139,9 @@ class AppContainer(context: Context) {
         if (settings.current.hasComposioKey) {
             scope.launch { runCatching { composio.ensure() } }
         }
-        // The home-screen widget mirrors deadlines, budget and the theme.
+        // The home-screen widget mirrors deadlines and budget.
         scope.launch {
-            combine(deadlines.data, budget.data, settings.settings.map { it.darkTheme }.distinctUntilChanged()) { _, _, _ -> }
+            combine(deadlines.data, budget.data) { _, _ -> }
                 .collectLatest {
                     delay(300) // coalesce bursts, e.g. a Classroom sync
                     runCatching { IshaWidget.update(appContext) }

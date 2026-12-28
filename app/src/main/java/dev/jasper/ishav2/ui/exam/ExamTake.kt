@@ -363,7 +363,7 @@ private fun ChoiceCard(
         label = "choice fill"
     )
     val alpha = if (state == ChoiceState.DIMMED) 0.5f else 1f
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(16.dp)
     NeuSurface(
         modifier = modifier.fillMaxWidth(),
         shape = shape,
@@ -427,8 +427,8 @@ private fun AnswerField(value: String, enabled: Boolean, correct: Boolean?, onCh
     NeuInset(
         modifier = Modifier
             .fillMaxWidth()
-            .border(BorderStroke(2.dp, border), RoundedCornerShape(18.dp)),
-        shape = RoundedCornerShape(18.dp),
+            .border(BorderStroke(2.dp, border), RoundedCornerShape(16.dp)),
+        shape = RoundedCornerShape(16.dp),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 15.dp)
     ) {
         BasicTextField(
@@ -458,7 +458,7 @@ private fun Feedback(item: ExamItem, response: String) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(color.copy(alpha = 0.10f))
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -549,7 +549,7 @@ private fun ScoreHero(result: ExamResult) {
     }
     val color = scoreColor(result.percent)
     val track = IshaCreamDeep
-    NeuSurface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), contentPadding = PaddingValues(20.dp)) {
+    NeuSurface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), contentPadding = PaddingValues(20.dp)) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(150.dp), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize()) {
@@ -600,7 +600,7 @@ private fun TypeBreakdown(result: ExamResult) {
         .filter { it.value.second >= 2 }
         .entries.sortedBy { it.value.first.toFloat() / it.value.second }
         .take(3)
-    NeuSurface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), contentPadding = PaddingValues(15.dp)) {
+    NeuSurface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), contentPadding = PaddingValues(15.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             for ((type, right, total) in rows) BreakdownRow(type.label, right, total)
             if (topics.isNotEmpty() && topics.first().value.first < topics.first().value.second) {
@@ -639,7 +639,7 @@ private fun BreakdownRow(label: String, right: Int, total: Int) {
 @Composable
 private fun ReviewCard(number: Int, item: ExamItem, response: String, correct: Boolean, onCountCorrect: () -> Unit) {
     val color = if (correct) IshaSuccess else IshaDanger
-    NeuSurface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), contentPadding = PaddingValues(14.dp)) {
+    NeuSurface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), contentPadding = PaddingValues(14.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(if (correct) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel, null, tint = color, modifier = Modifier.size(18.dp))

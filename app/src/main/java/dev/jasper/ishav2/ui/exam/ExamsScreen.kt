@@ -220,7 +220,7 @@ private fun EmptyLibrary(onNew: () -> Unit) {
 private fun ExamCard(exam: Exam, onClick: () -> Unit) {
     NeuSurface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         onClick = onClick,
         contentPadding = PaddingValues(15.dp)
     ) {
@@ -331,7 +331,7 @@ private fun ExamDetail(exam: Exam, vm: ExamViewModel) {
                 }
             }
             item {
-                NeuSurface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), contentPadding = PaddingValues(15.dp)) {
+                NeuSurface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), contentPadding = PaddingValues(15.dp)) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         ToggleRow(
                             "Show answers as you go",
@@ -415,7 +415,7 @@ private fun ExamDetail(exam: Exam, vm: ExamViewModel) {
 
 @Composable
 private fun ScoreSummary(exam: Exam) {
-    NeuSurface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), contentPadding = PaddingValues(15.dp)) {
+    NeuSurface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), contentPadding = PaddingValues(15.dp)) {
         val best = exam.best
         val last = exam.last
         if (best == null || last == null) {

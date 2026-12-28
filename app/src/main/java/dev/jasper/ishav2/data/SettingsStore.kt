@@ -48,7 +48,6 @@ data class AppSettings(
     val lastConversationId: String? = null,
     val composioSessionId: String? = null,
     val onboarded: Boolean = false,
-    val darkTheme: Boolean = true,
     val gmailPollingEnabled: Boolean = false,
     /** Read bank emails into account balances and the budget. */
     val bankMailEnabled: Boolean = true,
@@ -253,11 +252,6 @@ class SettingsStore(context: Context) {
         _settings.value = current.copy(hideTransactions = hidden)
     }
 
-    fun setDarkTheme(enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_DARK_THEME, enabled).apply()
-        _settings.value = current.copy(darkTheme = enabled)
-    }
-
     fun setGmailPolling(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_GMAIL_POLL, enabled).apply()
         _settings.value = current.copy(gmailPollingEnabled = enabled)
@@ -375,7 +369,6 @@ class SettingsStore(context: Context) {
             lastConversationId = prefs.getString(KEY_LAST_CHAT, null),
             composioSessionId = prefs.getString(KEY_SESSION, null),
             onboarded = prefs.getBoolean(KEY_ONBOARDED, false),
-            darkTheme = prefs.getBoolean(KEY_DARK_THEME, true),
             gmailPollingEnabled = prefs.getBoolean(KEY_GMAIL_POLL, false),
             bankMailEnabled = prefs.getBoolean(KEY_BANK_MAIL, true),
             gmailLastCheckedAt = prefs.getLong(KEY_GMAIL_LAST_AT, 0L),
@@ -424,7 +417,6 @@ class SettingsStore(context: Context) {
         const val KEY_LAST_CHAT = "last_chat"
         const val KEY_SESSION = "composio_session"
         const val KEY_ONBOARDED = "onboarded"
-        const val KEY_DARK_THEME = "dark_theme"
         const val KEY_GMAIL_POLL = "gmail_poll_enabled"
         const val KEY_GMAIL_LAST_AT = "gmail_poll_last_at"
         const val KEY_GMAIL_LAST_ID = "gmail_poll_last_id"

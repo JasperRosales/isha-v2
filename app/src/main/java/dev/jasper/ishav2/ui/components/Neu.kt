@@ -5,8 +5,8 @@ import androidx.compose.ui.res.painterResource
 import dev.jasper.ishav2.R
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -31,8 +31,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -43,23 +41,18 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.jasper.ishav2.ui.theme.IshaAccent
-import dev.jasper.ishav2.ui.theme.IshaAccentDeep
 import dev.jasper.ishav2.ui.theme.IshaCreamDeep
 import dev.jasper.ishav2.ui.theme.IshaInk
 import dev.jasper.ishav2.ui.theme.IshaMuted
 import dev.jasper.ishav2.ui.theme.IshaOnAccent
-import dev.jasper.ishav2.ui.theme.IshaShadowDark
-import dev.jasper.ishav2.ui.theme.IshaShadowLight
-import dev.jasper.ishav2.ui.theme.IshaStroke
 import dev.jasper.ishav2.ui.theme.IshaSurfaceHi
-import dev.jasper.ishav2.ui.theme.IshaSurfaceLo
 
+/** A flat card. Pressable ones dip slightly. */
 @Composable
 fun NeuSurface(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(24.dp),
-    raised: Boolean = true,
-    color: Color? = null,
+    shape: Shape = RoundedCornerShape(16.dp),
+    color: Color = IshaSurfaceHi,
     onClick: (() -> Unit)? = null,
     contentPadding: PaddingValues = PaddingValues(16.dp),
     content: @Composable BoxScope.() -> Unit
@@ -68,62 +61,36 @@ fun NeuSurface(
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (pressed && onClick != null) 0.985f else 1f,
-        label = "neu-press"
+        label = "press"
     )
     var box = modifier
-    if (raised) {
-        box = box.shadow(
-            elevation = if (pressed && onClick != null) 3.dp else 10.dp,
-            shape = shape,
-            clip = false,
-            ambientColor = IshaShadowLight,
-            spotColor = IshaShadowDark
-        )
-    }
-    box = box
         .graphicsLayer {
             scaleX = scale
             scaleY = scale
         }
-        .background(
-            brush = if (color != null) {
-                Brush.verticalGradient(listOf(color, color))
-            } else {
-                Brush.verticalGradient(listOf(IshaSurfaceHi, IshaSurfaceLo))
-            },
-            shape = shape
-        )
-    if (!raised) {
-        box = box.border(
-            width = 1.dp,
-            brush = Brush.verticalGradient(listOf(IshaStroke, Color.Transparent)),
-            shape = shape
-        )
-    }
+        .clip(shape)
+        .background(color)
     if (onClick != null) {
         box = box.clickable(
             interactionSource = interaction,
-            indication = null,
+            indication = LocalIndication.current,
             onClick = onClick
         )
     }
     Box(modifier = box.padding(contentPadding), content = content)
 }
 
+/** The fill behind text fields. */
 @Composable
 fun NeuInset(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(24.dp),
+    shape: Shape = RoundedCornerShape(14.dp),
     contentPadding: PaddingValues = PaddingValues(16.dp),
     content: @Composable BoxScope.() -> Unit
 ) {
     Box(
         modifier = modifier
-            .background(
-                brush = Brush.verticalGradient(listOf(IshaCreamDeep, IshaSurfaceHi)),
-                shape = shape
-            )
-            .border(1.dp, IshaStroke, shape)
+            .background(IshaCreamDeep, shape)
             .padding(contentPadding),
         content = content
     )
@@ -140,12 +107,13 @@ fun NeuButton(
 ) {
     NeuSurface(
         modifier = modifier,
-        shape = RoundedCornerShape(18.dp),
-        color = if (accent) IshaAccent else null,
+        shape = RoundedCornerShape(14.dp),
+        color = if (accent && enabled) IshaAccent else IshaCreamDeep,
         onClick = if (enabled) onClick else null,
         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp)
     ) {
         Row(
+            modifier = Modifier.align(Alignment.Center),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
@@ -153,7 +121,11 @@ fun NeuButton(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = if (accent) IshaOnAccent else IshaInk,
+                    tint = when {
+                        !enabled -> IshaMuted
+                        accent -> IshaOnAccent
+                        else -> IshaInk
+                    },
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(Modifier.width(8.dp))
@@ -183,6 +155,7 @@ fun NeuIconButton(
     NeuSurface(
         modifier = modifier.size(size),
         shape = CircleShape,
+        color = Color.Transparent,
         onClick = onClick,
         contentPadding = PaddingValues(0.dp)
     ) {
@@ -191,7 +164,7 @@ fun NeuIconButton(
                 imageVector = icon,
                 contentDescription = contentDescription,
                 tint = tint,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(22.dp)
             )
         }
     }
@@ -211,9 +184,9 @@ fun IshaLogo(size: Dp = 44.dp) {
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
-        text = text.uppercase(),
+        text = text,
         color = IshaMuted,
-        style = MaterialTheme.typography.labelSmall,
+        style = MaterialTheme.typography.labelMedium,
         modifier = modifier.padding(horizontal = 4.dp, vertical = 6.dp)
     )
 }

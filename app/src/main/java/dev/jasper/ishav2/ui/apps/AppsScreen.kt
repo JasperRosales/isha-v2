@@ -175,7 +175,7 @@ fun AppsScreen(
                 item {
                     NeuSurface(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
+                        shape = RoundedCornerShape(16.dp),
                         contentPadding = PaddingValues(15.dp)
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -203,7 +203,7 @@ fun AppsScreen(
                 item {
                     NeuSurface(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
+                        shape = RoundedCornerShape(16.dp),
                         contentPadding = PaddingValues(15.dp)
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -363,7 +363,7 @@ private fun StatusCard(
 ) {
     NeuSurface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(16.dp),
         contentPadding = PaddingValues(15.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -540,7 +540,7 @@ private fun CatalogRow(toolkit: ToolkitInfo, onConnect: () -> Unit) {
         Spacer(Modifier.width(8.dp))
         Box(
             Modifier
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(16.dp))
                 .background(IshaAccent)
                 .clickable(onClick = onConnect)
                 .padding(horizontal = 12.dp, vertical = 6.dp)

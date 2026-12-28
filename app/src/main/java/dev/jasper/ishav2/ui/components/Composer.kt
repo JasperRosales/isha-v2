@@ -306,7 +306,7 @@ fun Composer(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 46.dp),
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape(23.dp),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 11.dp)
             ) {
                 BasicTextField(
@@ -444,7 +444,7 @@ private fun ListeningField(heard: String, level: Float, modifier: Modifier = Mod
     )
     NeuInset(
         modifier = modifier.heightIn(min = 46.dp),
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(16.dp),
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 11.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

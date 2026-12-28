@@ -186,10 +186,6 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         container.settings.setMaxSteps(steps)
     }
 
-    fun setDarkTheme(enabled: Boolean) {
-        container.settings.setDarkTheme(enabled)
-    }
-
     fun setBankMail(enabled: Boolean) = container.settings.setBankMail(enabled)
 
     fun setGmailPolling(enabled: Boolean) {

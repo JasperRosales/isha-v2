@@ -29,7 +29,6 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.jasper.ishav2.agent.LaunchRequest
 import dev.jasper.ishav2.agent.SharedDraft
 import dev.jasper.ishav2.data.Part
@@ -60,7 +59,7 @@ class MainActivity : ComponentActivity() {
             handleAction(intent)
         }
 
-        applySystemBars(dark = container.settings.current.darkTheme)
+        applySystemBars()
         // Load the last chat while the splash plays, so it's on screen the moment the
         // app appears instead of a frame or two later. (Idempotent: the chat screen
         // calls it again.)
@@ -75,19 +74,15 @@ class MainActivity : ComponentActivity() {
             !isShare(intent)
 
         setContent {
-            val settings by container.settings.settings.collectAsStateWithLifecycle()
             var showSplash by rememberSaveable { mutableStateOf(coldStart) }
             // The app is composed only once the logo intro has played, so start-up work
             // can't steal frames from the animation.
             var appReady by rememberSaveable { mutableStateOf(!coldStart) }
-            LaunchedEffect(settings.darkTheme) {
-                applySystemBars(dark = settings.darkTheme)
-            }
             LaunchedEffect(showSplash) {
                 // Ask after the splash so the dialog doesn't cover the animation.
                 if (!showSplash) requestNotificationPermission()
             }
-            IshaTheme(darkTheme = settings.darkTheme) {
+            IshaTheme {
                 Box(Modifier.fillMaxSize()) {
                     if (appReady) IshaNav(
                         container = container,
@@ -120,18 +115,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun applySystemBars(dark: Boolean) {
+    /** Light icons on the dark page, even when the phone is in light mode. */
+    private fun applySystemBars() {
         enableEdgeToEdge(
-            statusBarStyle = if (dark) {
-                SystemBarStyle.dark(Color.TRANSPARENT)
-            } else {
-                SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-            },
-            navigationBarStyle = if (dark) {
-                SystemBarStyle.dark(Color.TRANSPARENT)
-            } else {
-                SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-            }
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
         )
     }
 

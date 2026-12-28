@@ -143,7 +143,7 @@ private fun InboxRow(item: InboxItem, onRead: () -> Unit, onDelete: () -> Unit) 
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(if (item.read) IshaSurfaceHi.copy(alpha = 0.55f) else IshaSurfaceHi)
             .clickable {
                 onRead()

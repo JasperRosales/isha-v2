@@ -242,7 +242,7 @@ fun SettingsScreen(
                             val selected = settings.groqModel == suggestion
                             Box(
                                 Modifier
-                                    .clip(RoundedCornerShape(20.dp))
+                                    .clip(RoundedCornerShape(16.dp))
                                     .background(if (selected) IshaAccent else IshaCreamDeep)
                                     .clickable { vm.setGroqModel(suggestion) }
                                     .padding(horizontal = 11.dp, vertical = 6.dp)
@@ -330,7 +330,7 @@ fun SettingsScreen(
                             val selected = settings.model == suggestion
                             Box(
                                 Modifier
-                                    .clip(RoundedCornerShape(20.dp))
+                                    .clip(RoundedCornerShape(16.dp))
                                     .background(if (selected) IshaAccent else IshaCreamDeep)
                                     .clickable {
                                         modelField = suggestion
@@ -667,41 +667,6 @@ fun SettingsScreen(
                 }
             }
 
-            item { SectionLabel("Appearance") }
-            item {
-                SettingsCard(
-                    title = "Theme",
-                    subtitle = "Switch between isha's daylight cream and evening espresso looks."
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                text = "Dark theme",
-                                color = IshaInk,
-                                style = MaterialTheme.typography.labelLarge
-                            )
-                            Text(
-                                text = if (settings.darkTheme)
-                                    "Espresso surfaces with a warm orange glow."
-                                else "Cream surfaces with a warm orange accent.",
-                                color = IshaMuted,
-                                style = MaterialTheme.typography.labelSmall
-                            )
-                        }
-                        Switch(
-                            checked = settings.darkTheme,
-                            onCheckedChange = { vm.setDarkTheme(it) },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = IshaOnAccent,
-                                checkedTrackColor = IshaAccent,
-                                uncheckedThumbColor = IshaMuted,
-                                uncheckedTrackColor = IshaCreamDeep
-                            )
-                        )
-                    }
-                }
-            }
-
             item { SectionLabel("Voice") }
             item {
                 SettingsCard(
@@ -915,7 +880,7 @@ fun SettingsScreen(
         )
         AlertDialog(
             onDismissRequest = { pickBriefingTime = false },
-            containerColor = IshaCream,
+            containerColor = IshaSurfaceHi,
             title = { Text("Briefing time", color = IshaInk) },
             text = {
                 TimePicker(
@@ -942,7 +907,7 @@ fun SettingsScreen(
     if (confirmForgetAll) {
         AlertDialog(
             onDismissRequest = { confirmForgetAll = false },
-            containerColor = IshaCream,
+            containerColor = IshaSurfaceHi,
             title = { Text("Forget everything?", color = IshaInk) },
             text = { Text("isha will lose every fact it saved about you.", color = IshaMuted) },
             confirmButton = {
@@ -1001,7 +966,7 @@ internal fun SettingsCard(
 ) {
     NeuSurface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(16.dp),
         contentPadding = PaddingValues(15.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
