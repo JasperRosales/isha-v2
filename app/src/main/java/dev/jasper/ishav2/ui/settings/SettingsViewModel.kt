@@ -38,20 +38,33 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     private val _cleared = MutableStateFlow(false)
     val cleared = _cleared.asStateFlow()
 
-    fun saveGeminiKey(value: String) {
-        container.settings.saveGeminiKey(value)
-        _events.tryEmit(if (value.isBlank()) "Gemini key removed." else "Gemini key saved.")
+    /** Saves the key and checks that it works, in one tap. */
+    fun connectGemini(key: String) {
+        if (key.isBlank()) {
+            _events.tryEmit("No Gemini key copied. Tap Get a key, copy it, then come back.")
+            return
+        }
+        container.settings.saveGeminiKey(key)
+        testGemini()
     }
 
-    fun saveGroqKey(value: String) {
-        container.settings.saveGroqKey(value)
-        _events.tryEmit(
-            when {
-                value.isNotBlank() -> "Groq key saved."
-                container.settings.current.hasGroqKey -> "Using the built-in Groq key."
-                else -> "Groq key removed · the next brain will answer."
-            }
-        )
+    fun removeGeminiKey() {
+        container.settings.saveGeminiKey("")
+        _events.tryEmit("Gemini key removed.")
+    }
+
+    fun connectGroq(key: String) {
+        if (key.isBlank()) {
+            _events.tryEmit("No Groq key copied. Tap Get a key, copy it, then come back.")
+            return
+        }
+        container.settings.saveGroqKey(key)
+        testGroq()
+    }
+
+    fun removeGroqKey() {
+        container.settings.saveGroqKey("")
+        _events.tryEmit("Groq key removed · the next brain will answer.")
     }
 
     fun setGroqModel(value: String) {

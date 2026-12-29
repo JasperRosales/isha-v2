@@ -1,5 +1,3 @@
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -19,14 +17,6 @@ android {
         versionName = "0.10.0"
 
         vectorDrawables { useSupportLibrary = true }
-
-        // Groq key comes from local.properties (git-ignored): groq.api.key=gsk_...
-        val localProps = Properties().apply {
-            rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
-        }
-        val groqKey = localProps.getProperty("groq.api.key").orEmpty()
-        buildConfigField("String", "GROQ_API_KEY", "\"$groqKey\"")
-
     }
 
     buildTypes {

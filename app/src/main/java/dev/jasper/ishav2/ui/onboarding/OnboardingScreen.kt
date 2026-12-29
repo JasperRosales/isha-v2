@@ -3,6 +3,7 @@ package dev.jasper.ishav2.ui.onboarding
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -53,12 +54,14 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.jasper.ishav2.agent.AppContainer
+import dev.jasper.ishav2.data.AppSettings
 import dev.jasper.ishav2.data.BrainMode
 import dev.jasper.ishav2.ui.components.IshaLogo
 import dev.jasper.ishav2.ui.components.NeuButton
 import dev.jasper.ishav2.ui.components.NeuInset
 import dev.jasper.ishav2.ui.components.NeuSurface
 import dev.jasper.ishav2.ui.components.SectionLabel
+import dev.jasper.ishav2.ui.settings.copiedKey
 import dev.jasper.ishav2.ui.theme.IshaAccent
 import dev.jasper.ishav2.ui.theme.IshaCream
 import dev.jasper.ishav2.ui.theme.IshaCreamDeep
@@ -73,19 +76,22 @@ import kotlinx.coroutines.launch
 fun OnboardingScreen(container: AppContainer, onDone: () -> Unit, onOffline: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var groqKey by rememberSaveable { mutableStateOf("") }
     var geminiKey by rememberSaveable { mutableStateOf("") }
     var composioKey by rememberSaveable { mutableStateOf("") }
+    var showGroq by rememberSaveable { mutableStateOf(false) }
     var showGemini by rememberSaveable { mutableStateOf(false) }
     var showComposio by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
 
     fun start() {
+        val groq = groqKey.trim()
         val gemini = geminiKey.trim()
-        // Groq is the main brain (built-in key); Gemini is only needed without one.
-        if (gemini.isBlank() && !container.settings.current.hasGroqKey) {
-            error = "Add a Gemini API key so isha can think, or a Groq key in Settings."
+        if (groq.isBlank() && gemini.isBlank()) {
+            error = "Add a Groq or Gemini API key so isha can think."
             return
         }
+        if (groq.isNotBlank()) container.settings.saveGroqKey(groq)
         if (gemini.isNotBlank()) container.settings.saveGeminiKey(gemini)
         val composio = composioKey.trim()
         if (composio.isNotBlank()) {
@@ -143,50 +149,37 @@ fun OnboardingScreen(container: AppContainer, onDone: () -> Unit, onOffline: () 
         }
 
         Spacer(Modifier.height(26.dp))
-        SectionLabel("Required")
+        SectionLabel("Add at least one")
         Spacer(Modifier.height(6.dp))
-        NeuSurface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            contentPadding = PaddingValues(15.dp)
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Rounded.Key,
-                        contentDescription = null,
-                        tint = IshaAccent,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = if (container.settings.current.hasGroqKey) "Gemini API key (backup)" else "Gemini API key",
-                        color = IshaInk,
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                }
-                Text(
-                    text = if (container.settings.current.hasGroqKey) "Groq answers first. Gemini takes over when Groq's limit runs out and reads images. Free keys work." else "Used for every reply and tool call. Free keys work.",
-                    color = IshaMuted,
-                    style = MaterialTheme.typography.labelSmall
-                )
-                SecretField(
-                    value = geminiKey,
-                    onValueChange = {
-                        geminiKey = it
-                        error = null
-                    },
-                    placeholder = "AIza…",
-                    visible = showGemini,
-                    onToggle = { showGemini = !showGemini }
-                )
-                NeuButton(
-                    text = "Get a Gemini key",
-                    onClick = { openBrowser(context, "https://aistudio.google.com/apikey") },
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        }
+        BrainKeyCard(
+            title = "Groq API key",
+            body = "Answers first. Fast, and free keys work.",
+            value = groqKey,
+            onValueChange = {
+                groqKey = it
+                error = null
+            },
+            placeholder = "gsk_…",
+            visible = showGroq,
+            onToggle = { showGroq = !showGroq },
+            prefixes = AppSettings.GROQ_KEY_PREFIXES,
+            keyUrl = "https://console.groq.com/keys"
+        )
+        Spacer(Modifier.height(10.dp))
+        BrainKeyCard(
+            title = "Gemini API key",
+            body = "Takes over when Groq's limit runs out, and reads images and PDFs. Free keys work.",
+            value = geminiKey,
+            onValueChange = {
+                geminiKey = it
+                error = null
+            },
+            placeholder = "AIza…",
+            visible = showGemini,
+            onToggle = { showGemini = !showGemini },
+            prefixes = AppSettings.GEMINI_KEY_PREFIXES,
+            keyUrl = "https://aistudio.google.com/apikey"
+        )
 
         Spacer(Modifier.height(16.dp))
         SectionLabel("Optional")
@@ -268,6 +261,63 @@ fun OnboardingScreen(container: AppContainer, onDone: () -> Unit, onOffline: () 
             modifier = Modifier.padding(horizontal = 4.dp)
         )
         Spacer(Modifier.height(10.dp))
+    }
+}
+
+@Composable
+private fun BrainKeyCard(
+    title: String,
+    body: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    visible: Boolean,
+    onToggle: () -> Unit,
+    prefixes: List<String>,
+    keyUrl: String
+) {
+    val context = LocalContext.current
+    NeuSurface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        contentPadding = PaddingValues(15.dp)
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Rounded.Key,
+                    contentDescription = null,
+                    tint = IshaAccent,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(text = title, color = IshaInk, style = MaterialTheme.typography.titleMedium)
+            }
+            Text(text = body, color = IshaMuted, style = MaterialTheme.typography.labelSmall)
+            SecretField(
+                value = value,
+                onValueChange = onValueChange,
+                placeholder = placeholder,
+                visible = visible,
+                onToggle = onToggle
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NeuButton(
+                    text = "Get a key",
+                    onClick = { openBrowser(context, keyUrl) },
+                    modifier = Modifier.weight(1f)
+                )
+                NeuButton(
+                    text = "Paste key",
+                    onClick = {
+                        val key = copiedKey(context, prefixes)
+                        if (key.isNotBlank()) onValueChange(key)
+                        else Toast.makeText(context, "No key copied. Tap Get a key first.", Toast.LENGTH_SHORT).show()
+                    },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
     }
 }
 

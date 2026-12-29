@@ -129,6 +129,8 @@ data class AppSettings(
             (order + DEFAULT_BRAIN_ORDER).distinct()
         /** Batches several tool calls per turn: fewer requests against Groq's 8k tokens/min free limit. */
         const val DEFAULT_GROQ_MODEL = "qwen/qwen3.8-27b"
+        val GROQ_KEY_PREFIXES = listOf("gsk_")
+        val GEMINI_KEY_PREFIXES = listOf("AIza", "AQ.")
         val GROQ_MODEL_SUGGESTIONS = listOf(
             "qwen/qwen3.8-27b",
             "openai/gpt-oss-120b",
@@ -160,10 +162,9 @@ class SettingsStore(context: Context) {
         _settings.value = current.copy(composioKey = value.trim())
     }
 
-    /** Blank falls back to the key built into the app (local.properties), if any. */
     fun saveGroqKey(value: String) {
         secure.put(KEY_GROQ, value.trim())
-        _settings.value = current.copy(groqKey = value.trim().ifBlank { BUILT_IN_GROQ_KEY })
+        _settings.value = current.copy(groqKey = value.trim())
     }
 
     fun setGroqModel(value: String) {
@@ -339,7 +340,7 @@ class SettingsStore(context: Context) {
     fun clearEverything() {
         secure.clear()
         prefs.edit().clear().apply()
-        _settings.value = AppSettings(groqKey = BUILT_IN_GROQ_KEY, userId = newUserId(), onboarded = false)
+        _settings.value = AppSettings(userId = newUserId(), onboarded = false)
         prefs.edit().putString(KEY_USER_ID, _settings.value.userId).apply()
     }
 
@@ -360,7 +361,7 @@ class SettingsStore(context: Context) {
             geminiKey = secure.get(KEY_GEMINI).orEmpty(),
             composioKey = secure.get(KEY_COMPOSIO).orEmpty(),
             model = model,
-            groqKey = secure.get(KEY_GROQ)?.takeIf { it.isNotBlank() } ?: BUILT_IN_GROQ_KEY,
+            groqKey = secure.get(KEY_GROQ).orEmpty(),
             groqModel = prefs.getString(KEY_GROQ_MODEL, null)
                 ?.takeIf { it.isNotBlank() } ?: AppSettings.DEFAULT_GROQ_MODEL,
             approvalMode = approval,
@@ -409,8 +410,6 @@ class SettingsStore(context: Context) {
         const val KEY_MODEL = "model"
         const val KEY_GROQ = "groq_key"
         const val KEY_GROQ_MODEL = "groq_model"
-        /** Optional key baked in at build time from local.properties (groq.api.key). */
-        val BUILT_IN_GROQ_KEY: String = dev.jasper.ishav2.BuildConfig.GROQ_API_KEY
         const val KEY_APPROVAL = "approval_mode"
         const val KEY_MAX_STEPS = "max_steps"
         const val KEY_USER_ID = "user_id"

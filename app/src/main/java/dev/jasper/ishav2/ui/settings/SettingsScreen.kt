@@ -1,5 +1,6 @@
 package dev.jasper.ishav2.ui.settings
 
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -198,41 +199,22 @@ fun SettingsScreen(
                         onToggle = { showGroq = !showGroq }
                     )
                     Spacer(Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        NeuButton(
-                            text = "Save",
-                            onClick = {
-                                vm.saveGroqKey(groqKey)
-                                groqKey = ""
-                            },
-                            accent = true,
-                            enabled = groqKey.isNotBlank(),
-                            modifier = Modifier.weight(1f)
-                        )
-                        NeuButton(
-                            text = if (testingGroq) "Testing…" else "Test",
-                            onClick = vm::testGroq,
-                            enabled = settings.hasGroqKey && !testingGroq,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (settings.hasGroqKey) {
-                            NeuButton(
-                                text = "Reset key",
-                                onClick = {
-                                    vm.saveGroqKey("")
-                                    groqKey = ""
-                                },
-                                modifier = Modifier.weight(1f)
-                            )
+                    KeyButtons(
+                        typed = groqKey,
+                        hasKey = settings.hasGroqKey,
+                        connecting = testingGroq,
+                        prefixes = AppSettings.GROQ_KEY_PREFIXES,
+                        keyUrl = "https://console.groq.com/keys",
+                        onConnect = {
+                            vm.connectGroq(it)
+                            groqKey = ""
+                        },
+                        onTest = vm::testGroq,
+                        onRemove = {
+                            vm.removeGroqKey()
+                            groqKey = ""
                         }
-                        NeuButton(
-                            text = "Get a key",
-                            onClick = { openBrowser(context, "https://console.groq.com/keys") },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
+                    )
                     Spacer(Modifier.height(8.dp))
                     Row(
                         Modifier.horizontalScroll(rememberScrollState()),
@@ -271,41 +253,22 @@ fun SettingsScreen(
                         onToggle = { showGemini = !showGemini }
                     )
                     Spacer(Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        NeuButton(
-                            text = "Save",
-                            onClick = {
-                                vm.saveGeminiKey(geminiKey)
-                                geminiKey = ""
-                            },
-                            accent = true,
-                            enabled = geminiKey.isNotBlank(),
-                            modifier = Modifier.weight(1f)
-                        )
-                        NeuButton(
-                            text = if (testingGemini) "Testing…" else "Test",
-                            onClick = vm::testGemini,
-                            enabled = settings.hasGeminiKey && !testingGemini,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (settings.hasGeminiKey) {
-                            NeuButton(
-                                text = "Remove key",
-                                onClick = {
-                                    vm.saveGeminiKey("")
-                                    geminiKey = ""
-                                },
-                                modifier = Modifier.weight(1f)
-                            )
+                    KeyButtons(
+                        typed = geminiKey,
+                        hasKey = settings.hasGeminiKey,
+                        connecting = testingGemini,
+                        prefixes = AppSettings.GEMINI_KEY_PREFIXES,
+                        keyUrl = "https://aistudio.google.com/apikey",
+                        onConnect = {
+                            vm.connectGemini(it)
+                            geminiKey = ""
+                        },
+                        onTest = vm::testGemini,
+                        onRemove = {
+                            vm.removeGeminiKey()
+                            geminiKey = ""
                         }
-                        NeuButton(
-                            text = "Get a key",
-                            onClick = { openBrowser(context, "https://aistudio.google.com/apikey") },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
+                    )
                 }
             }
 
@@ -1078,6 +1041,57 @@ internal fun KeyField(
             }
         }
     }
+}
+
+/** Connect with the typed key, or the copied one when nothing is typed. */
+@Composable
+private fun KeyButtons(
+    typed: String,
+    hasKey: Boolean,
+    connecting: Boolean,
+    prefixes: List<String>,
+    keyUrl: String,
+    onConnect: (String) -> Unit,
+    onTest: () -> Unit,
+    onRemove: () -> Unit
+) {
+    val context = LocalContext.current
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        NeuButton(
+            text = when {
+                connecting -> "Connecting…"
+                typed.isBlank() -> "Paste & connect"
+                else -> "Connect"
+            },
+            onClick = { onConnect(typed.ifBlank { copiedKey(context, prefixes) }) },
+            accent = true,
+            enabled = !connecting,
+            modifier = Modifier.weight(1f)
+        )
+        NeuButton(
+            text = "Test",
+            onClick = onTest,
+            enabled = hasKey && !connecting,
+            modifier = Modifier.weight(1f)
+        )
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (hasKey) {
+            NeuButton(text = "Remove key", onClick = onRemove, modifier = Modifier.weight(1f))
+        }
+        NeuButton(
+            text = "Get a key",
+            onClick = { openBrowser(context, keyUrl) },
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+/** The API key on the clipboard, or "" when what was copied isn't one. */
+internal fun copiedKey(context: Context, prefixes: List<String>): String {
+    val clip = context.getSystemService(ClipboardManager::class.java)?.primaryClip
+    val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty().trim()
+    return text.takeIf { key -> prefixes.any(key::startsWith) && key.none(Char::isWhitespace) }.orEmpty()
 }
 
 private fun composioExplanation(mode: ComposioKeyMode): String = when (mode) {
