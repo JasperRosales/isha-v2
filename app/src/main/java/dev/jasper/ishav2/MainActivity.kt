@@ -146,6 +146,7 @@ class MainActivity : ComponentActivity() {
             ACTION_OPEN_DUE -> openDeadlines.value = true
             ACTION_OPEN_EXAMS -> openExams.value = true
             ACTION_OPEN_BUDGET -> openBudget.value = true
+            ACTION_UPDATE -> (application as IshaApp).container.updater.update()
         }
     }
 
@@ -238,7 +239,10 @@ class MainActivity : ComponentActivity() {
         const val ACTION_OPEN_DUE = "dev.jasper.ishav2.action.OPEN_DUE"
         const val ACTION_OPEN_BUDGET = "dev.jasper.ishav2.action.OPEN_BUDGET"
         const val ACTION_OPEN_EXAMS = "dev.jasper.ishav2.action.OPEN_EXAMS"
-        private val LAUNCH_ACTIONS = setOf(ACTION_TALK, ACTION_NEW_CHAT, ACTION_OPEN_DUE, ACTION_OPEN_BUDGET, ACTION_OPEN_EXAMS)
+        const val ACTION_UPDATE = "dev.jasper.ishav2.action.UPDATE"
+        private val LAUNCH_ACTIONS = setOf(
+            ACTION_TALK, ACTION_NEW_CHAT, ACTION_OPEN_DUE, ACTION_OPEN_BUDGET, ACTION_OPEN_EXAMS, ACTION_UPDATE
+        )
 
         /** Opens isha for [action] (one of the ACTION_ constants), or normally when null. */
         fun actionIntent(context: android.content.Context, action: String?): Intent =

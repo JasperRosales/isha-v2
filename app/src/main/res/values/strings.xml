@@ -17,6 +17,8 @@
     <string name="download_channel_desc">Progress while an offline model downloads</string>
     <string name="budget_channel">Budget alerts</string>
     <string name="budget_channel_desc">When a category nears or passes its monthly budget</string>
+    <string name="update_channel">App updates</string>
+    <string name="update_channel_desc">When a new version of isha is ready to install</string>
     <string name="widget_label">isha</string>
     <string name="widget_description">Your next deadline, budget left this month, and one tap to talk to isha.</string>
     <string name="widget_ask">Ask</string>

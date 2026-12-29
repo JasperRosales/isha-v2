@@ -93,7 +93,12 @@ class Notifier(private val context: Context) {
                 ).apply {
                     description = context.getString(R.string.download_channel_desc)
                     setSound(null, null)
-                }
+                },
+                NotificationChannel(
+                    CHANNEL_UPDATES,
+                    context.getString(R.string.update_channel),
+                    NotificationManager.IMPORTANCE_DEFAULT
+                ).apply { description = context.getString(R.string.update_channel_desc) }
             )
         )
     }
@@ -275,6 +280,51 @@ class Notifier(private val context: Context) {
         notify(DOWNLOAD_RESULT_ID, notification)
     }
 
+    fun postUpdateAvailable(version: String) =
+        postUpdate("isha $version is ready", "Tap to update. Your chats and keys stay.", MainActivity.ACTION_UPDATE)
+
+    fun postUpdateProgress(version: String, percent: Int) =
+        postUpdate("Updating isha to $version", "Downloading · $percent%", null) {
+            setProgress(100, percent, false).setOngoing(true).setSilent(true)
+        }
+
+    fun postUpdateFailed(message: String) =
+        postUpdate("isha could not update", "$message Tap to try again.", MainActivity.ACTION_UPDATE)
+
+    fun postUpdated(version: String) =
+        postUpdate("isha was updated", "You now have version $version.", null)
+
+    fun cancelUpdate() = NotificationManagerCompat.from(context).cancel(UPDATE_NOTIF_ID)
+
+    /** All update steps share one notification. [action] is what a tap opens isha for. */
+    private fun postUpdate(
+        title: String,
+        message: String,
+        action: String?,
+        style: NotificationCompat.Builder.() -> Unit = {}
+    ) {
+        if (!canPost()) return
+        ensureChannels()
+        val pending = PendingIntent.getActivity(
+            context,
+            UPDATE_NOTIF_ID,
+            MainActivity.actionIntent(context, action),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val notification = NotificationCompat.Builder(context, CHANNEL_UPDATES)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(ACCENT)
+            .setContentTitle(title)
+            .setContentText(message)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+            .setContentIntent(pending)
+            .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
+            .apply(style)
+            .build()
+        notify(UPDATE_NOTIF_ID, notification)
+    }
+
     fun canPost(): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
         return ContextCompat.checkSelfPermission(
@@ -366,6 +416,8 @@ class Notifier(private val context: Context) {
         const val CHANNEL_WORK = "isha_work"
         const val CHANNEL_DOWNLOADS = "isha_downloads"
         const val CHANNEL_BUDGET = "isha_budget"
+        const val CHANNEL_UPDATES = "isha_updates"
+        private const val UPDATE_NOTIF_ID = 4400
         private const val BUDGET_NOTIF_ID = 4200
         private const val BRIEFING_NOTIF_ID = 4300
         const val WORK_NOTIF_ID = 4101

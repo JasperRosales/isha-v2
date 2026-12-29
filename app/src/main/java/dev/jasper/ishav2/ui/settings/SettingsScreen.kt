@@ -88,6 +88,7 @@ import dev.jasper.ishav2.ui.theme.IshaOnAccent
 import dev.jasper.ishav2.ui.theme.IshaSuccess
 import dev.jasper.ishav2.ui.theme.IshaSurfaceHi
 import dev.jasper.ishav2.ui.theme.IshaWarn
+import dev.jasper.ishav2.update.UpdateStatus
 import kotlin.math.roundToInt
 
 private enum class ClearAction { CHATS, ALL }
@@ -108,6 +109,7 @@ fun SettingsScreen(
     val testingExtra by vm.testingExtra.collectAsStateWithLifecycle()
     val extraModels by vm.extraModels.collectAsStateWithLifecycle()
     val limitedUntil by vm.limitedUntil.collectAsStateWithLifecycle()
+    val updateStatus by vm.updateStatus.collectAsStateWithLifecycle()
     val cleared by vm.cleared.collectAsStateWithLifecycle()
     val memory by vm.memory.collectAsStateWithLifecycle()
     val installedModels by vm.installedModels.collectAsStateWithLifecycle()
@@ -780,6 +782,9 @@ fun SettingsScreen(
 
             item { SectionLabel("About") }
             item {
+                UpdateCard(status = updateStatus, onCheck = vm::checkForUpdate, onUpdate = vm::installUpdate)
+            }
+            item {
                 SettingsCard(
                     title = "isha v${BuildConfig.VERSION_NAME}",
                     subtitle = "A private assistant that runs only on this phone. No PC server, no analytics."
@@ -1040,6 +1045,42 @@ internal fun KeyField(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun UpdateCard(status: UpdateStatus, onCheck: () -> Unit, onUpdate: () -> Unit) {
+    SettingsCard(
+        title = "Updates",
+        subtitle = "isha looks for new versions twice a day and tells you when one is ready."
+    ) {
+        val message = when (status) {
+            UpdateStatus.UpToDate -> "You have the latest version."
+            is UpdateStatus.Failed -> status.message
+            else -> null
+        }
+        if (message != null) {
+            Text(
+                text = message,
+                color = if (status is UpdateStatus.Failed) IshaDanger else IshaMuted,
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Spacer(Modifier.height(9.dp))
+        }
+        NeuButton(
+            text = when (status) {
+                UpdateStatus.Checking -> "Checking…"
+                is UpdateStatus.Available -> "Update to ${status.version}"
+                is UpdateStatus.Downloading -> "Downloading ${status.version} · ${status.percent}%"
+                is UpdateStatus.Installing -> "Installing ${status.version}…"
+                else -> "Check for updates"
+            },
+            onClick = if (status is UpdateStatus.Available) onUpdate else onCheck,
+            accent = status is UpdateStatus.Available,
+            enabled = status !is UpdateStatus.Checking && status !is UpdateStatus.Downloading &&
+                status !is UpdateStatus.Installing,
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 }
 

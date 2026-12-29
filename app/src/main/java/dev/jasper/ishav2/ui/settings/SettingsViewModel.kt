@@ -72,6 +72,12 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         _events.tryEmit("Groq model set to ${container.settings.current.groqModel}")
     }
 
+    val updateStatus = container.updater.status
+
+    fun checkForUpdate() = container.updater.check()
+
+    fun installUpdate() = container.updater.update()
+
     /** Cooldowns per cloud brain, shown in the priority list. */
     val limitedUntil = container.runner.limitedUntil
 

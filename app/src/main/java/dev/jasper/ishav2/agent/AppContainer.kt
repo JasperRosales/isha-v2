@@ -45,7 +45,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import dev.jasper.ishav2.update.AppUpdater
 import dev.jasper.ishav2.widget.IshaWidget
+import dev.jasper.ishav2.worker.UpdateWorker
 import dev.jasper.ishav2.data.ExamStore
 import dev.jasper.ishav2.exam.ExamGenerator
 import java.io.File
@@ -59,6 +61,7 @@ class AppContainer(context: Context) {
     val conversations = ConversationStore(File(appContext.filesDir, "chats"))
     val notifications = NotificationStore(File(appContext.filesDir, "notifications.json"))
     val notifier = Notifier(appContext)
+    val updater = AppUpdater(appContext, notifier)
     val memory = MemoryStore(File(appContext.filesDir, "memory.json"))
     val reminders = ReminderStore(File(appContext.filesDir, "reminders.json"))
     val budget = BudgetStore(File(appContext.filesDir, "budget.json"))
@@ -115,6 +118,7 @@ class AppContainer(context: Context) {
             scheduleMailPolling(appContext)
             BriefingWorker.schedule(appContext, settings.current, ExistingWorkPolicy.KEEP)
             SyncWorker.schedule(appContext)
+            UpdateWorker.schedule(appContext)
             // Alarms do not survive force-stops; re-arm pending reminders on launch.
             ReminderReceiver.rearmAll(appContext, reminders.upcoming())
         }
