@@ -87,13 +87,9 @@ JAVA_HOME="$HOME/.local/opt/jdk-17" ./gradlew testDebugUnitTest
 
 GitHub Actions ([release.yml](.github/workflows/release.yml)) runs the unit tests on every push and pull request. To publish a version, raise `versionCode` and `versionName` in `app/build.gradle.kts` and push to `main`: the workflow builds the release APK, signs it, and publishes it to [Releases](https://github.com/JasperRosales/isha-v2/releases) with the commits since the last one as notes. A version that is already released is left alone. Installed apps pick the new version up within a day.
 
-It needs one repository secret, `DEBUG_KEYSTORE_BASE64`: the release signing key, a keystore in the format of Android's `debug.keystore`, encoded as base64. Releases since 0.10.0 use it; 0.9.0 and older were signed with another key, so they must be uninstalled first. To save it from a machine that has it as its debug key, with the [GitHub CLI](https://cli.github.com):
+The workflow signs every release with the same key, which it made itself for 0.10.0. The key is kept in a draft release called **Signing key**, which only people who can push to this repository see. Never publish or delete that draft: published, anyone could sign an app that Android accepts as isha; deleted, installed apps could no longer be updated. Keep a private backup of its `debug.keystore`.
 
-```bash
-base64 < ~/.android/debug.keystore | gh secret set DEBUG_KEYSTORE_BASE64 --repo JasperRosales/isha-v2
-```
-
-Or paste the output of `base64 < ~/.android/debug.keystore` under **Settings → Secrets and variables → Actions → New repository secret**. The workflow refuses any other key, because phones would reject the update. Keep a backup of that file: without it, no build can update the installed app.
+0.10.0 has a new app ID (`dev.jasper.isha`), so it installs next to 0.9.0 and older instead of replacing them.
 
 ## First run
 
@@ -197,7 +193,7 @@ State is persisted as JSON under the app's private files directory. There is no 
 
 ## Limitations
 
-- Releases are signed with one key, kept in the repository's Actions secrets. A build from another machine has a different signature; uninstall before switching between the two.
+- Releases are signed with one key (see Releasing). A build from another machine has a different signature; uninstall before switching between the two.
 - REST project mode is implemented against the published v3.1 API but has not been exercised end-to-end here because only a `ck_` key was available. Connect MCP is verified.
 - Background work is limited to finishing an in-flight reply, reminders, model downloads and the daily briefing. isha cannot control a PC shell or files.
 - The daily briefing runs unattended, so actions that need approval are skipped (read-only lookups still run when "skip approval for read-only lookups" is on).

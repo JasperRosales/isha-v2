@@ -10,7 +10,8 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "dev.jasper.ishav2"
+        // 0.9.0 and older were dev.jasper.ishav2, signed with a key that is gone.
+        applicationId = "dev.jasper.isha"
         minSdk = 26
         targetSdk = 35
         versionCode = 13
@@ -33,8 +34,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            // Sideloaded, not on the Play Store: signed with the same key as the earlier
-            // debug releases so it installs over them and keeps the user's data.
+            // Sideloaded, not on the Play Store. release.yml puts the release key where
+            // Gradle looks for the debug key, so no signing setup is needed here.
             signingConfig = signingConfigs.getByName("debug")
         }
     }

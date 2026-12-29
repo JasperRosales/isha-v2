@@ -10,7 +10,7 @@
         <intent
             android:action="dev.jasper.ishav2.action.TALK"
             android:targetClass="dev.jasper.ishav2.MainActivity"
-            android:targetPackage="dev.jasper.ishav2" />
+            android:targetPackage="dev.jasper.isha" />
     </shortcut>
     <shortcut
         android:enabled="true"
@@ -21,7 +21,7 @@
         <intent
             android:action="dev.jasper.ishav2.action.NEW_CHAT"
             android:targetClass="dev.jasper.ishav2.MainActivity"
-            android:targetPackage="dev.jasper.ishav2" />
+            android:targetPackage="dev.jasper.isha" />
     </shortcut>
     <shortcut
         android:enabled="true"
@@ -32,7 +32,7 @@
         <intent
             android:action="dev.jasper.ishav2.action.OPEN_DUE"
             android:targetClass="dev.jasper.ishav2.MainActivity"
-            android:targetPackage="dev.jasper.ishav2" />
+            android:targetPackage="dev.jasper.isha" />
     </shortcut>
     <shortcut
         android:enabled="true"
@@ -43,6 +43,6 @@
         <intent
             android:action="dev.jasper.ishav2.action.OPEN_EXAMS"
             android:targetClass="dev.jasper.ishav2.MainActivity"
-            android:targetPackage="dev.jasper.ishav2" />
+            android:targetPackage="dev.jasper.isha" />
     </shortcut>
 </shortcuts>
