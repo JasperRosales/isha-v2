@@ -82,6 +82,20 @@ Run the unit tests with:
 JAVA_HOME="$HOME/.local/opt/jdk-17" ./gradlew testDebugUnitTest
 ```
 
+## Releasing
+
+GitHub Actions ([release.yml](.github/workflows/release.yml)) runs the unit tests on every push and pull request. To publish a version, raise `versionCode` and `versionName` in `app/build.gradle.kts` and push to `main`: the workflow builds the release APK, signs it, and publishes it to [Releases](https://github.com/JasperRosales/isha-v2/releases) with the commits since the last one as notes. A version that is already released is left alone.
+
+It needs one repository secret, `DEBUG_KEYSTORE_BASE64`: the debug key that signed the earlier releases, from the machine that built them. With the [GitHub CLI](https://cli.github.com):
+
+```bash
+base64 < ~/.android/debug.keystore | gh secret set DEBUG_KEYSTORE_BASE64 --repo JasperRosales/isha-v2
+```
+
+Or paste the output of `base64 < ~/.android/debug.keystore` under **Settings → Secrets and variables → Actions → New repository secret**. The workflow refuses any other key, because phones would reject the update. Keep a backup of that file: without it, no build can update the installed app.
+
+Released APKs have no built-in Groq key; enter yours in Settings.
+
 ## First run
 
 1. Install and open the app.
@@ -182,7 +196,7 @@ State is persisted as JSON under the app's private files directory. There is no 
 
 ## Limitations
 
-- The debug APK is signed with a local debug key. Rebuilding on another machine creates a different signature; uninstall before reinstalling across machines.
+- Releases are signed with one debug key, kept in the repository's Actions secrets. A build from another machine has a different signature; uninstall before switching between the two.
 - REST project mode is implemented against the published v3.1 API but has not been exercised end-to-end here because only a `ck_` key was available. Connect MCP is verified.
 - Background work is limited to finishing an in-flight reply, reminders, model downloads and the daily briefing. isha cannot control a PC shell or files.
 - The daily briefing runs unattended, so actions that need approval are skipped (read-only lookups still run when "skip approval for read-only lookups" is on).
