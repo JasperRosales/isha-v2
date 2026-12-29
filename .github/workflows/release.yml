@@ -35,9 +35,9 @@ jobs:
     concurrency: release
     env:
       GH_TOKEN: ${{ github.token }}
-      # The certificate every release is signed with. Android only installs an update
+      # The certificate every release since 0.10.0 is signed with. Android only installs an update
       # over the app (keeping its data) when this matches.
-      CERT_SHA256: b58e99809f0cafbae389365b69ce9cf1d0386bf507f985f5e800c26a4850f16a
+      CERT_SHA256: 1f24711af8e7aedb1dbe9f355dae30a443d651e0bc780c583b88d0c59a6c8142
     steps:
       - uses: actions/checkout@v7
         with:
@@ -81,7 +81,7 @@ jobs:
           base64 -d <<< "$KEYSTORE" > "$keystore"
           cert=$(keytool -exportcert -keystore "$keystore" -storepass android -alias androiddebugkey | sha256sum | cut -d' ' -f1)
           if [ "$cert" != "$CERT_SHA256" ]; then
-            echo "::error::DEBUG_KEYSTORE_BASE64 is not the key that signed the earlier releases"
+            echo "::error::DEBUG_KEYSTORE_BASE64 is not the release signing key"
             exit 1
           fi
 
@@ -122,7 +122,7 @@ jobs:
             echo "### Install"
             echo "1. Download \`$apk\` below on your phone (Android 8.0+, arm64)."
             echo "2. Allow installs from your browser/files app when prompted."
-            echo "3. Installs over earlier versions (same signing key), so your chats, budget and deadlines are kept."
+            echo "3. Installs over 0.10.0 and later, keeping your data. 0.9.0 and older used another signing key: uninstall them first, which erases their data."
             echo
             echo "SHA-256: \`$(sha256sum "$apk" | cut -d' ' -f1)\`"
           } > notes.md

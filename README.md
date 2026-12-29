@@ -87,7 +87,7 @@ JAVA_HOME="$HOME/.local/opt/jdk-17" ./gradlew testDebugUnitTest
 
 GitHub Actions ([release.yml](.github/workflows/release.yml)) runs the unit tests on every push and pull request. To publish a version, raise `versionCode` and `versionName` in `app/build.gradle.kts` and push to `main`: the workflow builds the release APK, signs it, and publishes it to [Releases](https://github.com/JasperRosales/isha-v2/releases) with the commits since the last one as notes. A version that is already released is left alone. Installed apps pick the new version up within a day.
 
-It needs one repository secret, `DEBUG_KEYSTORE_BASE64`: the debug key that signed the earlier releases, from the machine that built them. With the [GitHub CLI](https://cli.github.com):
+It needs one repository secret, `DEBUG_KEYSTORE_BASE64`: the release signing key, a keystore in the format of Android's `debug.keystore`, encoded as base64. Releases since 0.10.0 use it; 0.9.0 and older were signed with another key, so they must be uninstalled first. To save it from a machine that has it as its debug key, with the [GitHub CLI](https://cli.github.com):
 
 ```bash
 base64 < ~/.android/debug.keystore | gh secret set DEBUG_KEYSTORE_BASE64 --repo JasperRosales/isha-v2
@@ -197,7 +197,7 @@ State is persisted as JSON under the app's private files directory. There is no 
 
 ## Limitations
 
-- Releases are signed with one debug key, kept in the repository's Actions secrets. A build from another machine has a different signature; uninstall before switching between the two.
+- Releases are signed with one key, kept in the repository's Actions secrets. A build from another machine has a different signature; uninstall before switching between the two.
 - REST project mode is implemented against the published v3.1 API but has not been exercised end-to-end here because only a `ck_` key was available. Connect MCP is verified.
 - Background work is limited to finishing an in-flight reply, reminders, model downloads and the daily briefing. isha cannot control a PC shell or files.
 - The daily briefing runs unattended, so actions that need approval are skipped (read-only lookups still run when "skip approval for read-only lookups" is on).
